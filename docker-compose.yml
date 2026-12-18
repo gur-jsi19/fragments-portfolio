@@ -1,0 +1,66 @@
+# docker-compose.yml
+
+services:
+  # Fragments microservice API server
+  fragments:
+    # Use a proper init process (tini)
+    init: true
+
+    # Build the Docker image using our Dockerfile
+    build: .
+
+    # Environment variables
+    environment:
+      # API URL
+      - API_URL=http://localhost:8080
+
+      # Use Basic Auth for local testing
+      - HTPASSWD_FILE=tests/.htpasswd
+      - NODE_ENV=development
+
+      # Set logging level
+      - FRAGMENTS_LOG_LEVEL=${FRAGMENTS_LOG_LEVEL:-info}
+
+      # AWS region
+      - AWS_REGION=us-east-1
+
+      # Dummy AWS credentials for local testing
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+
+      # Local MiniStack S3 endpoint
+      - AWS_S3_ENDPOINT_URL=http://ministack:4566
+
+      # Local DynamoDB endpoint
+      - AWS_DYNAMODB_ENDPOINT_URL=http://dynamodb-local:8000
+
+      # Local AWS resource names
+      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME:-fragments}
+      - AWS_DYNAMODB_TABLE_NAME=${AWS_DYNAMODB_TABLE_NAME:-fragments}
+
+    volumes:
+      - ./tests/.htpasswd:/app/tests/.htpasswd:ro
+
+    # Ports to publish
+    ports:
+      - '8080:8080'
+
+  # DynamoDB Local
+  dynamodb-local:
+    image: amazon/dynamodb-local
+    ports:
+      # Default DynamoDB Local port
+      - '8000:8000'
+    # Run the database in memory
+    command: ['-jar', 'DynamoDBLocal.jar', '-inMemory']
+
+  # MiniStack for S3
+  ministack:
+    image: ministackorg/ministack
+    ports:
+      - '4566:4566'
+    environment:
+      # Only run S3
+      - SERVICES=s3
+      # Use the us-east-1 region
+      - MINISTACK_REGION=us-east-1

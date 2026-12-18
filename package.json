@@ -1,0 +1,56 @@
+{
+  "name": "fragments",
+  "private": true,
+  "version": "0.7.1",
+  "description": "Fragments back-end API",
+  "scripts": {
+    "test:watch": "jest -c jest.config.js --runInBand --watch --",
+    "test": "jest -c jest.config.js --runInBand --",
+    "coverage": "jest -c jest.config.js --runInBand --coverage",
+    "lint": "eslint \"./src/**/*.js\" \"tests/**/*.js\"",
+    "start": "node src/index.js",
+    "dev": "node --env-file=.env.debug --watch ./src/index.js",
+    "debug": "node --env-file=.env.debug --inspect=0.0.0.0:9229 --watch ./src/index.js",
+    "test:integration": "hurl --test --glob \"tests/integration/**/*.hurl\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gur-jsi19/fragments-portfolio.git"
+  },
+  "author": "Gurjot Singh Rayat",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@orangeopensource/hurl": "^8.1.0",
+    "eslint": "^10.10.0",
+    "globals": "^17.12.0",
+    "jest": "^30.5.2",
+    "prettier": "3.9.6",
+    "supertest": "^7.3.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1189.0",
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/lib-dynamodb": "^3.1189.0",
+    "accepts": "^2.0.0",
+    "aws-jwt-verify": "^5.2.1",
+    "content-type": "^1.0.5",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.2",
+    "express": "^5.2.1",
+    "helmet": "^8.3.0",
+    "html-to-text": "^10.0.1",
+    "http-auth": "^4.2.1",
+    "http-auth-passport": "^1.0.7",
+    "js-yaml": "^5.6.0",
+    "markdown-it": "^15.0.3",
+    "passport": "^0.7.0",
+    "passport-http-bearer": "^1.0.1",
+    "pino": "^10.3.1",
+    "pino-http": "^11.0.0",
+    "pino-pretty": "^13.1.3",
+    "sharp": "^0.35.6",
+    "stoppable": "^1.1.0"
+  }
+}

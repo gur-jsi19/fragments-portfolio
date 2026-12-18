@@ -1,0 +1,27 @@
+
+# Dependencies
+node_modules/
+
+# Parcel build files
+.parcel-cache/
+dist/
+
+# Git files
+.git/
+.github/
+.gitignore
+
+# VS Code settings
+.vscode/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+.DS_Store
+
+# Documentation
+README.md

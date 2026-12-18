@@ -1,0 +1,109 @@
+# .github/workflows/ci.yml
+
+# Continuous Integration (CI) Workflow
+name: ci
+
+# This workflow will run whenever we push commits to the `main` branch, or
+# whenever there's a pull request to the `main` branch. See:
+# https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#on
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  lint:
+    # Give your job a name that will show up in the GitHub Actions web UI
+    name: ESLint
+    # We'll run this on a Linux (Ubuntu) VM, since we'll deploy on Linux too.
+    runs-on: ubuntu-latest
+
+    # We run these steps one after the other, and if any fail, we stop the process
+    steps:
+      # https://github.com/actions/checkout
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      # https://github.com/actions/setup-node
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          # Use node LTS
+          node-version: 'lts/*'
+          # Cache npm dependencies
+          cache: 'npm'
+
+      - name: Install node dependencies
+        # Use `ci` vs. `install`
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+  # Check our Dockerfile using Hadolint
+  dockerfile-lint:
+    name: Dockerfile Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Install node dependencies and run Tests
+        run: npm install-ci-test
+
+  # Run integration tests using MiniStack and DynamoDB Local
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Install Hurl system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2
+
+      - name: Install node dependencies
+        run: npm ci
+
+      - name: Build Containers
+        run: docker compose up --build -d
+
+      - name: Setup Local AWS Resources
+        run: timeout 120s ./scripts/local-aws-setup.sh
+
+      - name: Run Hurl Tests
+        env:
+          HURL_VARIABLE_test_password: ${{ secrets.HURL_TEST_PASSWORD }}
+        run: npm run test:integration
+
+      - name: Stop Containers
+        if: always()
+        run: docker compose down
